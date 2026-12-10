@@ -23,6 +23,13 @@
 define(['jquery', 'core/modal_factory', 'core/ajax', 'block_carousel/slick'], function($, ModalFactory, Ajax) {
     return {
         init: function(blockid, numslides, autoplay, playspeed) {
+            // The JS is queued whenever the block content is generated, which does not guarantee the block
+            // markup ends up in the page (e.g. the block is in a region which the page layout does not render).
+            var carousel = $('#carousel' + blockid);
+            if (!carousel.length) {
+                return;
+            }
+
             $('#carousel' + blockid + ' .slidewrap').show();
 
             // Setup breakpoint array.
@@ -43,7 +50,6 @@ define(['jquery', 'core/modal_factory', 'core/ajax', 'block_carousel/slick'], fu
                 var breakpoints = [];
             }
 
-            var carousel = $('#carousel' + blockid);
             carousel.slick({
                 dots: true,
                 infinite: true,
@@ -58,15 +64,20 @@ define(['jquery', 'core/modal_factory', 'core/ajax', 'block_carousel/slick'], fu
             // This is a special case for when carousel is embedded in another block.
             // When the carousel is resized, we need to resize.
             // This causes slick to natively resize itself.
-            var observer = new ResizeObserver(function() {
-                $(window).trigger('resize');
-            });
+            if (typeof window.ResizeObserver !== 'undefined') {
+                var observer = new window.ResizeObserver(function() {
+                    $(window).trigger('resize');
+                });
 
-            observer.observe(carousel.get('0'));
+                observer.observe(carousel.get(0));
+            }
         },
 
         modal: function(rowid, modalTitle) {
             var slide = document.querySelector('#id_slide' + rowid);
+            if (!slide) {
+                return;
+            }
             slide.addEventListener('click', function(){
                 ModalFactory.create(
                     {
@@ -84,8 +95,16 @@ define(['jquery', 'core/modal_factory', 'core/ajax', 'block_carousel/slick'], fu
         },
 
         videocontrol: function(blockid, slideid) {
+            var carousel = $('#carousel' + blockid);
+            if (!carousel.length) {
+                return;
+            }
+
             var videocontrol = function() {
                 var video = document.querySelector('#id_slidevideo' + slideid);
+                if (!video) {
+                    return;
+                }
                 var slideparent = $('#id_slidecontainer' + slideid).parents('.slick-slide');
                 if (slideparent.attr('aria-hidden') === 'false') {
                     // This is the active slide. Unpause the video with this slideID.
@@ -95,13 +114,15 @@ define(['jquery', 'core/modal_factory', 'core/ajax', 'block_carousel/slick'], fu
                     video.pause();
                 }
             };
-            var carousel = $('#carousel' + blockid);
             carousel.on('afterChange', videocontrol);
             carousel.on('init', videocontrol);
         },
 
         interaction: function(slideid) {
             var slide = document.querySelector('#id_slide' + slideid);
+            if (!slide) {
+                return;
+            }
             slide.addEventListener('click', function(){
                 var request = {
                     methodname: 'block_carousel_record_interaction',
