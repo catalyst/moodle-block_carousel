@@ -133,10 +133,10 @@ class restore_carousel_block_structure_step extends restore_structure_step {
         global $DB;
 
         $configdata = $DB->get_field('block_instances', 'configdata', ['id' => $this->task->get_blockid()]);
-        $config = unserialize(base64_decode($configdata));
-        if ($config === false) {
+        if (empty($configdata)) {
             return;
         }
+        $config = unserialize_object(base64_decode($configdata));
 
         // If there are no slides or the order is not defined, there is nothing to update, return early.
         if (empty($slidesarr) || !isset($config->order)) {
