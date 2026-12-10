@@ -34,7 +34,7 @@ class block_carousel_upgrade_helper {
             $storage = get_file_storage();
 
             foreach ($carousels as $carousel) {
-                $configdata = unserialize(base64_decode($carousel->configdata));
+                $configdata = unserialize_object(base64_decode($carousel->configdata));
                 $ids = [];
 
                 foreach ($configdata->image as $i => $imageid) {

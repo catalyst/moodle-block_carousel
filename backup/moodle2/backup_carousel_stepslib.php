@@ -39,7 +39,7 @@ class backup_carousel_block_structure_step extends backup_block_structure_step {
         $block = $DB->get_record('block_instances', ['id' => $this->task->get_blockid()]);
 
         // Extract configdata.
-        $config = unserialize(base64_decode($block->configdata));
+        $config = unserialize_object(base64_decode($block->configdata));
 
         // Get array of slides.
         if (!empty($config->order)) {
