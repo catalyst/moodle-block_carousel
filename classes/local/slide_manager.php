@@ -39,8 +39,10 @@ class slide_manager {
         global $DB;
 
         $blockrec = $DB->get_record('block_instances', ['id' => $blockid]);
-        $config = unserialize(base64_decode($blockrec->configdata));
-        return empty($config) ? new \stdClass() : $config;
+        if (empty($blockrec->configdata)) {
+            return new \stdClass();
+        }
+        return unserialize_object(base64_decode($blockrec->configdata));
     }
 
     /**
